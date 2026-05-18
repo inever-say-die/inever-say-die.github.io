@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>我们的专属小世界</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(120deg, #fef2f8, #e8f4ff);
+      background-size: 200% 200%;
+      animation: bgMove 15s ease infinite;
+      padding: 20px;
+      color: #333;
+    }
+
+    @keyframes bgMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+
+    .title {
+      text-align: center;
+      font-size: 28px;
+      color: #d86b9a;
+      margin-bottom: 10px;
+    }
+
+    .lover-name {
+      text-align: center;
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: #666;
+    }
+
+    .time-box {
+      text-align: center;
+      font-size: 22px;
+      margin: 20px 0;
+      line-height: 1.8;
+    }
+
+    .time-num {
+      font-size: 32px;
+      color: #e05b8c;
+      font-weight: bold;
+    }
+
+    .sub-title {
+      font-size: 20px;
+      margin: 30px 0 15px;
+      color: #c45885;
+      border-left: 4px solid #e05b8c;
+      padding-left: 10px;
+    }
+
+    /* 纪念日 */
+    .day-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 15px;
+      background: #fff7fb;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    /* 日记、心愿、打卡输入框 */
+    .input-box {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #f0d8e5;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      resize: none;
+      font-size: 16px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      background: #e05b8c;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .btn:hover {
+      background: #c94c7a;
+    }
+
+    .list-item {
+      padding: 12px;
+      background: #fcf0f6;
+      border-radius: 10px;
+      margin: 8px 0;
+    }
+
+    /* 相册 */
+    .photo-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .photo-item {
+      width: 100%;
+      aspect-ratio: 1/1;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    /* 情话 */
+    .quote {
+      text-align: center;
+      font-size: 18px;
+      color: #888;
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    /* 密码弹窗 */
+    .lock-mask {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .lock-box {
+      background: #fff;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+    }
+    .lock-box input {
+      padding: 12px;
+      width: 260px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    /* 心愿清单 */
+    .wish-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: #fcf0f6;
+      border-radius: 10px;
+      margin: 8px 0;
+    }
+    .wish-done {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    /* 打卡样式 */
+    .check-info {
+      text-align: center;
+      font-size: 18px;
+      margin: 10px 0;
+      color: #c45885;
+    }
+  </style>
+</head>
+<body>
+<!-- 密码登录弹窗 -->
+<div class="lock-mask" id="lockMask">
+  <div class="lock-box">
+    <h3>请输入专属密码</h3>
+    <input type="password" id="pwdInput" placeholder="输入密码">
+    <br>
+    <button class="btn" onclick="checkPwd()">进入我们的小世界</button>
+  </div>
+</div>
+
+<div class="container" id="mainBox" style="display: none;">
+  <!-- 头部情侣信息 -->
+  <div class="card">
+    <div class="title">我们的恋爱小天地</div>
+    <div class="lover-name">
+      <span id="boyName">李鸿文</span> &nbsp;❤️&nbsp; <span id="girlName">刘慧青</span>
+    </div>
+    <div class="time-box">
+      已经在一起<br/>
+      <span class="time-num" id="totalTime">0天 0时 0分 0秒</span>
+    </div>
+  </div>
+
+  <!-- 纪念日倒计时 -->
+  <div class="card">
+    <div class="sub-title">📅 纪念日倒计时</div>
+    <div id="memoList"></div>
+  </div>
+
+  <!-- 恋爱日记 -->
+  <div class="card">
+    <div class="sub-title">📝 恋爱日记本</div>
+    <textarea class="input-box" id="diaryInput" placeholder="写下今天的小美好吧..."></textarea>
+    <button class="btn" onclick="addDiary()">保存记录</button>
+    <div id="diaryList"></div>
+  </div>
+
+  <!-- 悄悄话 -->
+  <div class="card">
+    <div class="sub-title">💌 悄悄话留言板</div>
+    <textarea class="input-box" id="msgInput" placeholder="偷偷说给对方听..."></textarea>
+    <button class="btn" onclick="addMsg()">发送留言</button>
+    <div id="msgList"></div>
+  </div>
+
+  <!-- 心愿清单 -->
+  <div class="card">
+    <div class="sub-title">✨ 情侣心愿清单</div>
+    <textarea class="input-box" id="wishInput" placeholder="写下想一起完成的小事..."></textarea>
+    <button class="btn" onclick="addWish()">添加心愿</button>
+    <div id="wishList"></div>
+  </div>
+
+  <!-- 每日打卡 -->
+  <div class="card">
+    <div class="sub-title">📆 每日陪伴打卡</div>
+    <div class="check-info" id="checkInfo"></div>
+    <button class="btn" id="checkBtn" onclick="doCheck()">今日打卡</button>
+  </div>
+
+  <!-- 私密相册 -->
+  <div class="card">
+    <div class="sub-title">📸 专属相册</div>
+    <input type="file" id="photoInput" accept="image/*" onchange="uploadPhoto(event)">
+    <div class="photo-wrap" id="photoList"></div>
+  </div>
+
+  <!-- 每日甜句 -->
+  <div class="card">
+    <div class="sub-title">✨ 今日甜言</div>
+    <div class="quote" id="loveQuote"></div>
+  </div>
+</div>
+
+<script>
+  // ========== 专属配置区（可自行修改） ==========
+  const PASSWORD = "123456";       // 专属登录密码
+  const BOY_NAME = "李鸿文";
+  const GIRL_NAME = "刘慧青";
+  const START_DATE = "2025-06-09"; // 在一起日期
+
+  // 纪念日，年份永久保留，自动跨年计算
+  const memoData = [
+    { name: "相恋纪念日", date: "2025-06-09" },
+    { name: "男生生日", date: "2007-04-17" },
+    { name: "女生生日", date: "2006-12-28" }
+  ];
+
+  // 甜蜜语录库
+  const quoteList = [
+    "岁岁年年，朝朝暮暮，身边一直是你。",
+    "世界纷纷扰扰，还好我们安安稳稳。",
+    "不用奔赴大海，也能春暖花开，因为有你。",
+    "余生漫漫，愿与你岁岁相伴。",
+    "所有温柔的瞬间，都想和你共享。",
+    "遇见你之后，万物皆有温柔。"
+  ];
+
+  // 密码校验
+  function checkPwd() {
+    const pwd = document.getElementById("pwdInput").value.trim();
+    if(pwd === PASSWORD) {
+      document.getElementById("lockMask").style.display = "none";
+      document.getElementById("mainBox").style.display = "block";
+    } else {
+      alert("密码错误，再试试吧~");
+    }
+  }
+
+  // 初始化
+  window.onload = function() {
+    document.getElementById("boyName").innerText = BOY_NAME;
+    document.getElementById("girlName").innerText = GIRL_NAME;
+    setInterval(updateTime, 1000);
+    updateTime();
+    renderMemo();
+    renderDiary();
+    renderMsg();
+    renderWish();
+    renderPhoto();
+    renderCheck();
+    randomQuote();
+  };
+
+  // 恋爱时长计时（精准修复版）
+  function updateTime() {
+    const start = new Date(START_DATE);
+    start.setHours(0, 0, 0, 0);
+    const now = new Date();
+    const diff = now.getTime() - start.getTime();
+
+    if (diff <= 0) {
+      document.getElementById("totalTime").innerText = "0天 0时 0分 0秒";
+      return;
+    }
+
+    const day = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const remain1 = diff % (1000 * 60 * 60 * 24);
+    const hour = Math.floor(remain1 / (1000 * 60 * 60));
+    const remain2 = remain1 % (1000 * 60 * 60);
+    const min = Math.floor(remain2 / (1000 * 60));
+    const sec = Math.floor((remain2 % (1000 * 60)) / 1000);
+
+    document.getElementById("totalTime").innerText =
+      `${day}天 ${hour}时 ${min}分 ${sec}秒`;
+  }
+
+  // 纪念日自动跨年渲染
+  function renderMemo() {
+    const wrap = document.getElementById("memoList");
+    wrap.innerHTML = "";
+    const now = new Date();
+    const currentYear = now.getFullYear();
+
+    memoData.forEach(item => {
+      const monthDay = item.date.split("-").slice(1);
+      const targetMonth = parseInt(monthDay[0]) - 1;
+      const targetDay = parseInt(monthDay[1]);
+
+      let targetDate = new Date(currentYear, targetMonth, targetDay);
+      if (targetDate < now) {
+        targetDate = new Date(currentYear + 1, targetMonth, targetDay);
+      }
+
+      const diff = targetDate.getTime() - now.getTime();
+      const d = Math.ceil(diff / (1000 * 60 * 60 * 24));
+
+      wrap.innerHTML += `
+        <div class="day-item">
+          <span>${item.name}</span>
+          <span>距离还有 ${d} 天</span>
+        </div>
+      `;
+    })
+  }
+
+  // ========== 日记功能 ==========
+  function getDiary() {
+    return JSON.parse(localStorage.getItem("loveDiary") || "[]");
+  }
+  function saveDiary(arr) {
+    localStorage.setItem("loveDiary", JSON.stringify(arr));
+  }
+  function addDiary() {
+    const val = document.getElementById("diaryInput").value.trim();
+    if(!val) return;
+    const arr = getDiary();
+    arr.unshift({ content: val, time: new Date().toLocaleString() });
+    saveDiary(arr);
+    document.getElementById("diaryInput").value = "";
+    renderDiary();
+  }
+  function renderDiary() {
+    const list = getDiary();
+    const wrap = document.getElementById("diaryList");
+    wrap.innerHTML = list.map(i => `
+      <div class="list-item">
+        <div>${i.content}</div>
+        <div style="font-size:12px;color:#999;margin-top:6px">${i.time}</div>
+      </div>
+    `).join("");
+  }
+
+  // ========== 悄悄话功能 ==========
+  function getMsg() {
+    return JSON.parse(localStorage.getItem("loveMsg") || "[]");
+  }
+  function saveMsg(arr) {
+    localStorage.setItem("loveMsg", JSON.stringify(arr));
+  }
+  function addMsg() {
+    const val = document.getElementById("msgInput").value.trim();
+    if(!val) return;
+    const arr = getMsg();
+    arr.unshift({ content: val, time: new Date().toLocaleString() });
+    saveMsg(arr);
+    document.getElementById("msgInput").value = "";
+    renderMsg();
+  }
+  function renderMsg() {
+    const list = getMsg();
+    const wrap = document.getElementById("msgList");
+    wrap.innerHTML = list.map(i => `
+      <div class="list-item">
+        <div>${i.content}</div>
+        <div style="font-size:12px;color:#999;margin-top:6px">${i.time}</div>
+      </div>
+    `).join("");
+  }
+
+  // ========== 心愿清单功能 ==========
+  function getWish() {
+    return JSON.parse(localStorage.getItem("loveWish") || "[]");
+  }
+  function saveWish(arr) {
+    localStorage.setItem("loveWish", JSON.stringify(arr));
+  }
+  function addWish() {
+    const val = document.getElementById("wishInput").value.trim();
+    if(!val) return;
+    const arr = getWish();
+    arr.unshift({ content: val, done: false });
+    saveWish(arr);
+    document.getElementById("wishInput").value = "";
+    renderWish();
+  }
+  function toggleWish(index) {
+    const arr = getWish();
+    arr[index].done = !arr[index].done;
+    saveWish(arr);
+    renderWish();
+  }
+  function renderWish() {
+    const list = getWish();
+    const wrap = document.getElementById("wishList");
+    wrap.innerHTML = list.map((item,idx) => `
+      <div class="wish-item">
+        <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleWish(${idx})">
+        <span class="${item.done ? 'wish-done' : ''}">${item.content}</span>
+      </div>
+    `).join("");
+  }
+
+  // ========== 每日打卡功能 ==========
+  function getCheckData() {
+    return JSON.parse(localStorage.getItem("loveCheck") || '{"lastDay":"","continueNum":0,"totalNum":0}');
+  }
+  function saveCheckData(data) {
+    localStorage.setItem("loveCheck", JSON.stringify(data));
+  }
+  function doCheck() {
+    const today = new Date().toLocaleDateString();
+    const data = getCheckData();
+    if(data.lastDay === today) {
+      alert("今天已经打卡过啦，明天继续陪伴~");
+      return;
+    }
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate()-1);
+    const yesStr = yesterday.toLocaleDateString();
+
+    if(data.lastDay === yesStr) {
+      data.continueNum += 1;
+    } else {
+      data.continueNum = 1;
+    }
+    data.lastDay = today;
+    data.totalNum += 1;
+    saveCheckData(data);
+    renderCheck();
+    alert("打卡成功！又是陪伴彼此的一天✨");
+  }
+  function renderCheck() {
+    const data = getCheckData();
+    const today = new Date().toLocaleDateString();
+    const isChecked = data.lastDay === today;
+    document.getElementById("checkInfo").innerText =
+      `总打卡天数：${data.totalNum}天 | 连续打卡：${data.continueNum}天`;
+    document.getElementById("checkBtn").innerText = isChecked ? "今日已打卡" : "今日打卡";
+    document.getElementById("checkBtn").disabled = isChecked;
+  }
+
+  // ========== 相册上传 ==========
+  function uploadPhoto(e) {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const base64 = ev.target.result;
+      const list = JSON.parse(localStorage.getItem("lovePhoto") || "[]");
+      list.unshift(base64);
+      localStorage.setItem("lovePhoto", JSON.stringify(list));
+      renderPhoto();
+    }
+    reader.readAsDataURL(file);
+  }
+  function renderPhoto() {
+    const list = JSON.parse(localStorage.getItem("lovePhoto") || "[]");
+    const wrap = document.getElementById("photoList");
+    wrap.innerHTML = list.map(src => `<img class="photo-item" src="${src}"/>`).join("");
+  }
+
+  // 随机甜句
+  function randomQuote() {
+    const idx = Math.floor(Math.random() * quoteList.length);
+    document.getElementById("loveQuote").innerText = quoteList[idx];
+  }
+</script>
+</body>
+</html>
